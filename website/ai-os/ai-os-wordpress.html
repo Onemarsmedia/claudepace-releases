@@ -124,17 +124,21 @@
 // Same receiver as the ClaudePace download form (Google Sheet, Source column = ai-os-guide)
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbzW0_PRb-a7W14NuTvvcPf0xc9rOVEtrnHX5Tij-HUDGqsng1PvuJ6nmh7MRuX8eXvB/exec";
 const PDF = "https://onemarsmedia.com/wp-content/uploads/2026/12/AI_Operating_System_OneMarsMedia.pdf";
+// GA4 (G-7DR9NGLC28 is loaded by the site): queue events even before gtag.js has loaded
+function track() { (window.dataLayer = window.dataLayer || []).push(arguments); }
 const dlg = document.getElementById('get');
-document.querySelectorAll('a.get').forEach(a => a.addEventListener('click', e => { e.preventDefault(); dlg.showModal(); }));
+const openGet = () => { if (!dlg.open) { dlg.showModal(); track('event', 'aios_popup_open'); } };
+document.querySelectorAll('a.get').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openGet(); }));
 dlg.querySelector('.close').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-if (location.hash === '#get') dlg.showModal();
+if (location.hash === '#get') openGet();
 const f = document.getElementById('f');
 function unlock() { f.style.display = 'none'; document.getElementById('done').style.display = 'block'; }
 if (localStorage.aiosSigned) unlock();
 f.addEventListener('submit', e => {
   e.preventDefault();
   fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams(new FormData(f)) }).catch(() => {});
+  track('event', 'generate_lead', { lead_source: 'ai-os-guide' });
   localStorage.aiosSigned = '1'; unlock();
   const a = Object.assign(document.createElement('a'), { href: PDF, download: '' }); a.click();
 });
